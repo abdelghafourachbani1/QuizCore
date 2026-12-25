@@ -76,4 +76,14 @@ export class QuizzesController {
   ) {
     return this.quizzesService.publish(id, user);
   }
+
+  @ApiOperation({ summary: 'Clôturer : plus de nouvelles soumissions' })
+  @Roles(Role.FORMATEUR)
+  @Patch('quizzes/:id/close')
+  close(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.quizzesService.close(id, user);
+  }
 }

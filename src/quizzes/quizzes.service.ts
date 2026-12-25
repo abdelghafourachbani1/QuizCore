@@ -69,6 +69,16 @@ export class QuizzesService {
     return quiz.save();
   }
 
+  async close(id: string, user: AuthUser) {
+    const quiz = await this.findOwned(id, user);
+    if (quiz.status !== QuizStatus.PUBLISHED) {
+      throw new ConflictException('Seul un quiz publié peut être clôturé');
+    }
+    quiz.status = QuizStatus.CLOSED;
+    quiz.closedAt = new Date();
+    return quiz.save();
+  }
+
   private async findById(id: string) {
     const quiz = await this.quizModel.findById(id);
     if (!quiz) throw new NotFoundException('Quiz introuvable');
