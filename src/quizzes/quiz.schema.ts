@@ -2,6 +2,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 import { Classroom } from '../classes/class.schema.js';
 import { QuizSource, QuizStatus } from '../common/enums.js';
+import { Question, QuestionSchema } from '../questions/question.schema.js';
 import { User } from '../users/user.schema.js';
 
 // optimisticConcurrency : save() échoue (409) si le quiz a changé depuis sa lecture,
@@ -31,6 +32,9 @@ export class Quiz {
 
   @Prop({ type: Date })
   closedAt?: Date;
+
+  @Prop({ type: [QuestionSchema] })
+  questions: Types.DocumentArray<Question>;
 }
 
 export type QuizDocument = HydratedDocument<Quiz>;
