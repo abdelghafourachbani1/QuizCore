@@ -1,4 +1,12 @@
 import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { Classroom, ClassroomSchema } from './class.schema.js';
 
-@Module({})
+@Module({
+  imports: [
+    MongooseModule.forFeature([
+      { name: Classroom.name, schema: ClassroomSchema },
+    ]),
+  ],
+})
 export class ClassesModule {}
