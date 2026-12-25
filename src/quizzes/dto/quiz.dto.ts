@@ -1,3 +1,4 @@
+import { PartialType } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { Trim } from '../../common/trim.js';
 
@@ -13,3 +14,5 @@ export class CreateQuizDto {
   @IsString()
   description?: string;
 }
+
+export class UpdateQuizDto extends PartialType(CreateQuizDto) {}

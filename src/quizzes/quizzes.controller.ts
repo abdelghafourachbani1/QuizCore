@@ -15,6 +15,7 @@ import { Role } from '../common/enums.js';
 import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.js';
 import { CreateQuizDto } from './dto/quiz.dto.js';
+import { UpdateQuizDto } from './dto/quiz.dto.js';
 import { QuizzesService } from './quizzes.service.js';
 
 @ApiTags('Quizzes')
@@ -33,5 +34,36 @@ export class QuizzesController {
     @Body() dto: CreateQuizDto,
   ) {
     return this.quizzesService.create(classId, user, dto);
+  }
+
+  @ApiOperation({ summary: 'Quiz d’une de mes classes' })
+  @Roles(Role.FORMATEUR)
+  @Get('classes/:id/quizzes')
+  findByClass(
+    @Param('id', IsObjectIdPipe) classId: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.quizzesService.findByClass(classId, user);
+  }
+
+  @ApiOperation({ summary: 'Détail complet d’un de mes quiz' })
+  @Roles(Role.FORMATEUR)
+  @Get('quizzes/:id')
+  findOne(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.quizzesService.findOwned(id, user);
+  }
+
+  @ApiOperation({ summary: 'Modifier titre/description (brouillon)' })
+  @Roles(Role.FORMATEUR)
+  @Patch('quizzes/:id')
+  update(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateQuizDto,
+  ) {
+    return this.quizzesService.update(id, user, dto);
   }
 }

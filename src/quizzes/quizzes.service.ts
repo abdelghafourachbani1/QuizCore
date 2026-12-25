@@ -11,6 +11,7 @@ import { ClassesService } from '../classes/classes.service.js';
 import { AuthUser } from '../common/current-user.js';
 import { QuizStatus } from '../common/enums.js';
 import { CreateQuizDto } from './dto/quiz.dto.js';
+import { UpdateQuizDto } from './dto/quiz.dto.js';
 import { Quiz } from './quiz.schema.js';
 
 @Injectable()
@@ -27,5 +28,40 @@ export class QuizzesService {
       classroom: classId,
       owner: user.userId,
     });
+  }
+
+  async findByClass(classId: string, user: AuthUser) {
+    await this.classesService.findOwned(classId, user);
+    return this.quizModel.find({ classroom: classId });
+  }
+
+  async findOwned(id: string, user: AuthUser) {
+    const quiz = await this.findById(id);
+    if (String(quiz.owner) !== user.userId) {
+      throw new ForbiddenException('Ce quiz ne vous appartient pas');
+    }
+    return quiz;
+  }
+
+  // Toute modification passe par ici : après publication, le contenu est figé
+  async findDraft(id: string, user: AuthUser) {
+    const quiz = await this.findOwned(id, user);
+    if (quiz.status !== QuizStatus.DRAFT) {
+      throw new ConflictException('Ce quiz n’est plus un brouillon');
+    }
+    return quiz;
+  }
+
+  async update(id: string, user: AuthUser, dto: UpdateQuizDto) {
+    const quiz = await this.findDraft(id, user);
+    if (dto.title !== undefined) quiz.title = dto.title;
+    if (dto.description !== undefined) quiz.description = dto.description;
+    return quiz.save();
+  }
+
+  private async findById(id: string) {
+    const quiz = await this.quizModel.findById(id);
+    if (!quiz) throw new NotFoundException('Quiz introuvable');
+    return quiz;
   }
 }
