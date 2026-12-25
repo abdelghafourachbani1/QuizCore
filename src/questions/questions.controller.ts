@@ -14,11 +14,13 @@ import type { AuthUser } from '../common/current-user.js';
 import { Role } from '../common/enums.js';
 import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.js';
+import { ApiErrors } from '../common/api-errors.js';
 import { QuestionDto } from './dto/question.dto.js';
 import { QuestionsService } from './questions.service.js';
 
 @ApiTags('Questions')
 @ApiBearerAuth()
+@ApiErrors(400, 401, 403, 404, 409)
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.FORMATEUR)
 @Controller('quizzes/:id/questions')

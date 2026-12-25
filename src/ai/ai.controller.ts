@@ -6,11 +6,13 @@ import type { AuthUser } from '../common/current-user.js';
 import { Role } from '../common/enums.js';
 import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.js';
+import { ApiErrors } from '../common/api-errors.js';
 import { AiService } from './ai.service.js';
 import { GenerateQuizDto } from './dto/generate-quiz.dto.js';
 
 @ApiTags('IA (optionnel)')
 @ApiBearerAuth()
+@ApiErrors(400, 401, 403, 404)
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.FORMATEUR)
 @Controller()
@@ -32,6 +34,7 @@ export class AiController {
     description:
       'Simple suggestion : le formateur valide ou modifie avec PATCH /attempts/:id/answers/:questionId/grade.',
   })
+  @ApiErrors(409)
   @Post('attempts/:id/answers/:questionId/ai-suggest')
   suggestGrade(
     @Param('id', IsObjectIdPipe) id: string,

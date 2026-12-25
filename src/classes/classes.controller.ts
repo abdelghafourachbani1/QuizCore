@@ -14,18 +14,21 @@ import type { AuthUser } from '../common/current-user.js';
 import { Role } from '../common/enums.js';
 import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.js';
+import { ApiErrors } from '../common/api-errors.js';
 import { ClassesService } from './classes.service.js';
 import { CreateClassDto } from './dto/class.dto.js';
 import { UpdateClassDto } from './dto/class.dto.js';
 
 @ApiTags('Classes')
 @ApiBearerAuth()
+@ApiErrors(401, 403)
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller()
 export class ClassesController {
   constructor(private classesService: ClassesService) {}
 
   @ApiOperation({ summary: 'Créer une classe' })
+  @ApiErrors(400)
   @Roles(Role.FORMATEUR)
   @Post('classes')
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateClassDto) {
@@ -40,6 +43,7 @@ export class ClassesController {
   }
 
   @ApiOperation({ summary: 'Détail d’une de mes classes' })
+  @ApiErrors(400, 404)
   @Roles(Role.FORMATEUR)
   @Get('classes/:id')
   findOne(
@@ -50,6 +54,7 @@ export class ClassesController {
   }
 
   @ApiOperation({ summary: 'Modifier le nom ou la description' })
+  @ApiErrors(400, 404)
   @Roles(Role.FORMATEUR)
   @Patch('classes/:id')
   update(
@@ -61,6 +66,7 @@ export class ClassesController {
   }
 
   @ApiOperation({ summary: 'Membres d’une de mes classes' })
+  @ApiErrors(400, 404)
   @Roles(Role.FORMATEUR)
   @Get('classes/:id/members')
   findMembers(

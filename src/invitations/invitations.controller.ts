@@ -21,17 +21,20 @@ import type { AuthUser } from '../common/current-user.js';
 import { InvitationStatus, Role } from '../common/enums.js';
 import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.js';
+import { ApiErrors } from '../common/api-errors.js';
 import { InviteDto } from './dto/invite.dto.js';
 import { InvitationsService } from './invitations.service.js';
 
 @ApiTags('Invitations')
 @ApiBearerAuth()
+@ApiErrors(401, 403)
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller()
 export class InvitationsController {
   constructor(private invitationsService: InvitationsService) {}
 
   @ApiOperation({ summary: 'Inviter un apprenant existant par e-mail' })
+  @ApiErrors(400, 404, 409)
   @Roles(Role.FORMATEUR)
   @Post('classes/:id/invitations')
   invite(
@@ -43,6 +46,7 @@ export class InvitationsController {
   }
 
   @ApiOperation({ summary: 'Invitations envoyées pour une classe' })
+  @ApiErrors(400, 404)
   @Roles(Role.FORMATEUR)
   @Get('classes/:id/invitations')
   findByClass(
@@ -54,6 +58,7 @@ export class InvitationsController {
 
   @ApiOperation({ summary: 'Mes invitations reçues (apprenant)' })
   @ApiQuery({ name: 'status', enum: InvitationStatus, required: false })
+  @ApiErrors(400)
   @Roles(Role.APPRENANT)
   @Get('me/invitations')
   findMine(
@@ -65,6 +70,7 @@ export class InvitationsController {
   }
 
   @ApiOperation({ summary: 'Accepter une invitation' })
+  @ApiErrors(400, 404, 409)
   @Roles(Role.APPRENANT)
   @Patch('invitations/:id/accept')
   accept(
@@ -75,6 +81,7 @@ export class InvitationsController {
   }
 
   @ApiOperation({ summary: 'Refuser une invitation' })
+  @ApiErrors(400, 404, 409)
   @Roles(Role.APPRENANT)
   @Patch('invitations/:id/reject')
   reject(

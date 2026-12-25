@@ -14,18 +14,21 @@ import type { AuthUser } from '../common/current-user.js';
 import { Role } from '../common/enums.js';
 import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.js';
+import { ApiErrors } from '../common/api-errors.js';
 import { CreateQuizDto } from './dto/quiz.dto.js';
 import { UpdateQuizDto } from './dto/quiz.dto.js';
 import { QuizzesService } from './quizzes.service.js';
 
 @ApiTags('Quizzes')
 @ApiBearerAuth()
+@ApiErrors(401, 403)
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller()
 export class QuizzesController {
   constructor(private quizzesService: QuizzesService) {}
 
   @ApiOperation({ summary: 'Créer un quiz brouillon dans une classe' })
+  @ApiErrors(400, 404)
   @Roles(Role.FORMATEUR)
   @Post('classes/:id/quizzes')
   create(
@@ -37,6 +40,7 @@ export class QuizzesController {
   }
 
   @ApiOperation({ summary: 'Quiz d’une de mes classes' })
+  @ApiErrors(400, 404)
   @Roles(Role.FORMATEUR)
   @Get('classes/:id/quizzes')
   findByClass(
@@ -47,6 +51,7 @@ export class QuizzesController {
   }
 
   @ApiOperation({ summary: 'Détail complet d’un de mes quiz' })
+  @ApiErrors(400, 404)
   @Roles(Role.FORMATEUR)
   @Get('quizzes/:id')
   findOne(
@@ -57,6 +62,7 @@ export class QuizzesController {
   }
 
   @ApiOperation({ summary: 'Modifier titre/description (brouillon)' })
+  @ApiErrors(400, 404, 409)
   @Roles(Role.FORMATEUR)
   @Patch('quizzes/:id')
   update(
@@ -68,6 +74,7 @@ export class QuizzesController {
   }
 
   @ApiOperation({ summary: 'Publier : le contenu est ensuite figé' })
+  @ApiErrors(400, 404, 409)
   @Roles(Role.FORMATEUR)
   @Patch('quizzes/:id/publish')
   publish(
@@ -78,6 +85,7 @@ export class QuizzesController {
   }
 
   @ApiOperation({ summary: 'Clôturer : plus de nouvelles soumissions' })
+  @ApiErrors(400, 404, 409)
   @Roles(Role.FORMATEUR)
   @Patch('quizzes/:id/close')
   close(
@@ -95,6 +103,7 @@ export class QuizzesController {
   }
 
   @ApiOperation({ summary: 'Détail d’un quiz, sans les bonnes réponses' })
+  @ApiErrors(400, 404)
   @Roles(Role.APPRENANT)
   @Get('me/quizzes/:id')
   async findOneForLearner(
