@@ -14,4 +14,25 @@ export class QuestionsService {
     quiz.questions.push(buildQuestion(dto));
     return quiz.save();
   }
+
+  async update(
+    quizId: string,
+    questionId: string,
+    user: AuthUser,
+    dto: QuestionDto,
+  ) {
+    const quiz = await this.quizzesService.findDraft(quizId, user);
+    const question = quiz.questions.id(questionId);
+    if (!question) throw new NotFoundException('Question introuvable');
+    question.set(buildQuestion(dto));
+    return quiz.save();
+  }
+
+  async remove(quizId: string, questionId: string, user: AuthUser) {
+    const quiz = await this.quizzesService.findDraft(quizId, user);
+    const question = quiz.questions.id(questionId);
+    if (!question) throw new NotFoundException('Question introuvable');
+    question.deleteOne();
+    return quiz.save();
+  }
 }

@@ -34,4 +34,28 @@ export class QuestionsController {
   ) {
     return this.questionsService.add(id, user, dto);
   }
+
+  @ApiOperation({
+    summary: 'Modifier une question (brouillon uniquement)',
+    description: 'Envoyer la question complète : elle remplace l’ancienne.',
+  })
+  @Patch(':qid')
+  update(
+    @Param('id', IsObjectIdPipe) id: string,
+    @Param('qid', IsObjectIdPipe) qid: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: QuestionDto,
+  ) {
+    return this.questionsService.update(id, qid, user, dto);
+  }
+
+  @ApiOperation({ summary: 'Retirer une question (brouillon uniquement)' })
+  @Delete(':qid')
+  remove(
+    @Param('id', IsObjectIdPipe) id: string,
+    @Param('qid', IsObjectIdPipe) qid: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.questionsService.remove(id, qid, user);
+  }
 }
