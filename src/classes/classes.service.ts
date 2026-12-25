@@ -9,6 +9,7 @@ import { Model } from 'mongoose';
 import { AuthUser } from '../common/current-user.js';
 import { Classroom } from './class.schema.js';
 import { CreateClassDto } from './dto/class.dto.js';
+import { UpdateClassDto } from './dto/class.dto.js';
 
 @Injectable()
 export class ClassesService {
@@ -37,5 +38,12 @@ export class ClassesService {
       throw new ForbiddenException('Cette classe ne vous appartient pas');
     }
     return classroom;
+  }
+
+  async update(id: string, user: AuthUser, dto: UpdateClassDto) {
+    const classroom = await this.findOwned(id, user);
+    if (dto.name !== undefined) classroom.name = dto.name;
+    if (dto.description !== undefined) classroom.description = dto.description;
+    return classroom.save();
   }
 }

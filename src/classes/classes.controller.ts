@@ -16,6 +16,7 @@ import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.js';
 import { ClassesService } from './classes.service.js';
 import { CreateClassDto } from './dto/class.dto.js';
+import { UpdateClassDto } from './dto/class.dto.js';
 
 @ApiTags('Classes')
 @ApiBearerAuth()
@@ -46,5 +47,16 @@ export class ClassesController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.classesService.findOwned(id, user);
+  }
+
+  @ApiOperation({ summary: 'Modifier le nom ou la description' })
+  @Roles(Role.FORMATEUR)
+  @Patch('classes/:id')
+  update(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateClassDto,
+  ) {
+    return this.classesService.update(id, user, dto);
   }
 }
