@@ -18,6 +18,7 @@ import { GradingService } from '../grading/grading.service.js';
 import { Question } from '../questions/question.schema.js';
 import { QuizzesService } from '../quizzes/quizzes.service.js';
 import { Attempt, AttemptDocument } from './attempt.schema.js';
+import { GradeAnswerDto } from './dto/grade-answer.dto.js';
 import { AnswerDto, SubmitAttemptDto } from './dto/submit-attempt.dto.js';
 
 @Injectable()
@@ -118,5 +119,36 @@ export class AttemptsService {
         comment: a.comment,
       })),
     };
+  }
+
+  // --- Côté formateur ---
+
+  async grade(
+    id: string,
+    questionId: string,
+    user: AuthUser,
+    dto: GradeAnswerDto,
+  ) {
+    const attempt = await this.findOwned(id, user);
+    this.gradingService.gradeExplain(
+      attempt,
+      questionId,
+      dto.points,
+      dto.comment,
+    );
+    return attempt.save();
+  }
+
+  // Le formateur doit être propriétaire du quiz de la tentative
+  async findOwned(id: string, user: AuthUser) {
+    const attempt = await this.findById(id);
+    await this.quizzesService.findOwned(String(attempt.quiz), user);
+    return attempt;
+  }
+
+  private async findById(id: string) {
+    const attempt = await this.attemptModel.findById(id);
+    if (!attempt) throw new NotFoundException('Tentative introuvable');
+    return attempt;
   }
 }

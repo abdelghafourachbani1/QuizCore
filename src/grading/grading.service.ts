@@ -27,6 +27,39 @@ export class GradingService {
     return exact ? question.points : 0;
   }
 
+  gradeExplain(
+    attempt: Attempt,
+    questionId: string,
+    points: number,
+    comment?: string,
+  ) {
+    const answer = this.findExplainAnswer(attempt, questionId);
+    if (points < 0 || points > answer.maxPoints) {
+      throw new BadRequestException(
+        `La note doit être entre 0 et ${answer.maxPoints}`,
+      );
+    }
+    answer.pointsAwarded = points;
+    answer.comment = comment;
+    answer.graded = true;
+    this.finalize(attempt);
+  }
+
+  // Une réponse Explain que le formateur a encore le droit de noter
+  findExplainAnswer(attempt: Attempt, questionId: string) {
+    if (attempt.status === AttemptStatus.GRADED) {
+      throw new ConflictException('Cette tentative est déjà finalisée');
+    }
+    const answer = attempt.answers.find(
+      (a) => String(a.question) === questionId,
+    );
+    if (!answer) throw new NotFoundException('Réponse introuvable');
+    if (answer.type !== QuestionType.EXPLAIN) {
+      throw new BadRequestException('Un QCM est corrigé automatiquement');
+    }
+    return answer;
+  }
+
   // Calcule le résultat final, seulement si tout est noté
   finalize(attempt: Attempt) {
     if (!attempt.answers.every((a) => a.graded)) return;
