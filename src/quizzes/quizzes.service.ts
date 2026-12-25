@@ -79,6 +79,18 @@ export class QuizzesService {
     return quiz.save();
   }
 
+  // --- Côté apprenant ---
+
+  async findForLearner(learnerId: string) {
+    const classes = await this.classesService.findJoined(learnerId);
+    return this.quizModel
+      .find({
+        classroom: { $in: classes.map((c) => c._id) },
+        status: { $ne: QuizStatus.DRAFT },
+      })
+      .select('title description status classroom publishedAt closedAt');
+  }
+
   private async findById(id: string) {
     const quiz = await this.quizModel.findById(id);
     if (!quiz) throw new NotFoundException('Quiz introuvable');

@@ -86,4 +86,11 @@ export class QuizzesController {
   ) {
     return this.quizzesService.close(id, user);
   }
+
+  @ApiOperation({ summary: 'Quiz publiés de mes classes (apprenant)' })
+  @Roles(Role.APPRENANT)
+  @Get('me/quizzes')
+  findForLearner(@CurrentUser() user: AuthUser) {
+    return this.quizzesService.findForLearner(user.userId);
+  }
 }
