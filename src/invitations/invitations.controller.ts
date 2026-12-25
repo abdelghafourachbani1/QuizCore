@@ -51,4 +51,16 @@ export class InvitationsController {
   ) {
     return this.invitationsService.findByClass(id, user);
   }
+
+  @ApiOperation({ summary: 'Mes invitations reçues (apprenant)' })
+  @ApiQuery({ name: 'status', enum: InvitationStatus, required: false })
+  @Roles(Role.APPRENANT)
+  @Get('me/invitations')
+  findMine(
+    @CurrentUser() user: AuthUser,
+    @Query('status', new ParseEnumPipe(InvitationStatus, { optional: true }))
+    status?: InvitationStatus,
+  ) {
+    return this.invitationsService.findMine(user.userId, status);
+  }
 }

@@ -49,4 +49,10 @@ export class InvitationsService {
       .find({ classroom: classId })
       .populate('learner', 'name email');
   }
+
+  findMine(learnerId: string, status?: InvitationStatus) {
+    return this.invitationModel
+      .find({ learner: learnerId, ...(status && { status }) })
+      .populate('classroom', 'name description');
+  }
 }
