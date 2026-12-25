@@ -52,4 +52,9 @@ export class ClassesService {
     await classroom.populate('members', 'name email');
     return classroom.members;
   }
+
+  // Classes dont l'apprenant est membre (sans la liste des autres membres)
+  findJoined(learnerId: string) {
+    return this.classModel.find({ members: learnerId }).select('-members');
+  }
 }

@@ -69,4 +69,11 @@ export class ClassesController {
   ) {
     return this.classesService.findMembers(id, user);
   }
+
+  @ApiOperation({ summary: 'Classes que j’ai rejointes (apprenant)' })
+  @Roles(Role.APPRENANT)
+  @Get('me/classes')
+  findJoined(@CurrentUser() user: AuthUser) {
+    return this.classesService.findJoined(user.userId);
+  }
 }
