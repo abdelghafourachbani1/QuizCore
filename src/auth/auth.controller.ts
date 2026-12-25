@@ -38,6 +38,8 @@ export class AuthController {
 
   @ApiOperation({
     summary: 'Profil de l’utilisateur connecté',
+    description:
+      'Déconnexion : le JWT est sans état, le client supprime simplement son token.',
   })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
