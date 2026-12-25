@@ -67,6 +67,13 @@ export class InvitationsService {
     return invitation.save();
   }
 
+  async reject(id: string, user: AuthUser) {
+    const invitation = await this.findPending(id, user);
+    invitation.status = InvitationStatus.REJECTED;
+    invitation.respondedAt = new Date();
+    return invitation.save();
+  }
+
   // Contrôles communs à accept et reject
   private async findPending(id: string, user: AuthUser) {
     const invitation = await this.invitationModel.findById(id);

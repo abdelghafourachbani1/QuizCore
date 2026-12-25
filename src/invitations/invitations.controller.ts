@@ -73,4 +73,14 @@ export class InvitationsController {
   ) {
     return this.invitationsService.accept(id, user);
   }
+
+  @ApiOperation({ summary: 'Refuser une invitation' })
+  @Roles(Role.APPRENANT)
+  @Patch('invitations/:id/reject')
+  reject(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.invitationsService.reject(id, user);
+  }
 }
