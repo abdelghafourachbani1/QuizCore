@@ -1,0 +1,37 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { IsObjectIdPipe } from '@nestjs/mongoose';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../common/current-user.js';
+import type { AuthUser } from '../common/current-user.js';
+import { Role } from '../common/enums.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { Roles, RolesGuard } from '../common/roles.js';
+import { QuestionDto } from './dto/question.dto.js';
+import { QuestionsService } from './questions.service.js';
+
+@ApiTags('Questions')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.FORMATEUR)
+@Controller('quizzes/:id/questions')
+export class QuestionsController {
+  constructor(private questionsService: QuestionsService) {}
+
+  @ApiOperation({ summary: 'Ajouter une question (brouillon uniquement)' })
+  @Post()
+  add(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: QuestionDto,
+  ) {
+    return this.questionsService.add(id, user, dto);
+  }
+}
