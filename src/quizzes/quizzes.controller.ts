@@ -93,4 +93,15 @@ export class QuizzesController {
   findForLearner(@CurrentUser() user: AuthUser) {
     return this.quizzesService.findForLearner(user.userId);
   }
+
+  @ApiOperation({ summary: 'Détail d’un quiz, sans les bonnes réponses' })
+  @Roles(Role.APPRENANT)
+  @Get('me/quizzes/:id')
+  async findOneForLearner(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    const quiz = await this.quizzesService.findVisible(id, user.userId);
+    return this.quizzesService.toLearnerView(quiz);
+  }
 }

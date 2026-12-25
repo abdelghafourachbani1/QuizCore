@@ -13,6 +13,7 @@ import { QuizStatus } from '../common/enums.js';
 import { CreateQuizDto } from './dto/quiz.dto.js';
 import { UpdateQuizDto } from './dto/quiz.dto.js';
 import { Quiz } from './quiz.schema.js';
+import { QuizDocument } from './quiz.schema.js';
 
 @Injectable()
 export class QuizzesService {
@@ -89,6 +90,37 @@ export class QuizzesService {
         status: { $ne: QuizStatus.DRAFT },
       })
       .select('title description status classroom publishedAt closedAt');
+  }
+
+  // Quiz visible par l'apprenant : non brouillon, dans une de ses classes
+  async findVisible(id: string, learnerId: string) {
+    const quiz = await this.findById(id);
+    await this.classesService.checkMember(String(quiz.classroom), learnerId);
+    if (quiz.status === QuizStatus.DRAFT) {
+      throw new NotFoundException('Quiz introuvable');
+    }
+    return quiz;
+  }
+
+  // On choisit champ par champ ce qui sort : jamais isCorrect ni gradingGuidelines
+  toLearnerView(quiz: QuizDocument) {
+    return {
+      id: quiz.id as string,
+      title: quiz.title,
+      description: quiz.description,
+      status: quiz.status,
+      questions: quiz.questions.map((question) => ({
+        id: String(question._id),
+        statement: question.statement,
+        type: question.type,
+        points: question.points,
+        choiceMode: question.choiceMode,
+        options: question.options.map((o) => ({
+          id: String(o._id),
+          text: o.text,
+        })),
+      })),
+    };
   }
 
   private async findById(id: string) {

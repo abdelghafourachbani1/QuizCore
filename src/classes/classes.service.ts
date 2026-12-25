@@ -65,4 +65,14 @@ export class ClassesService {
       { $addToSet: { members: learnerId } },
     );
   }
+
+  async checkMember(classId: string, learnerId: string) {
+    const isMember = await this.classModel.exists({
+      _id: classId,
+      members: learnerId,
+    });
+    if (!isMember) {
+      throw new ForbiddenException('Vous n’êtes pas membre de cette classe');
+    }
+  }
 }
