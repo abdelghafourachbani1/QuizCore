@@ -29,3 +29,8 @@ export enum AttemptStatus {
   PENDING_GRADING = 'PENDING_GRADING',
   GRADED = 'GRADED',
 }
+
+export enum QuizSource {
+  MANUAL = 'MANUAL',
+  AI = 'AI',
+}
