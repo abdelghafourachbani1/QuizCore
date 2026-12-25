@@ -41,4 +41,14 @@ export class InvitationsController {
   ) {
     return this.invitationsService.invite(id, user, dto.email);
   }
+
+  @ApiOperation({ summary: 'Invitations envoyées pour une classe' })
+  @Roles(Role.FORMATEUR)
+  @Get('classes/:id/invitations')
+  findByClass(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.invitationsService.findByClass(id, user);
+  }
 }

@@ -42,4 +42,11 @@ export class InvitationsService {
 
     return this.invitationModel.create({ ...target, invitedBy: user.userId });
   }
+
+  async findByClass(classId: string, user: AuthUser) {
+    await this.classesService.findOwned(classId, user);
+    return this.invitationModel
+      .find({ classroom: classId })
+      .populate('learner', 'name email');
+  }
 }
