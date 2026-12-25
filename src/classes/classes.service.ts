@@ -46,4 +46,10 @@ export class ClassesService {
     if (dto.description !== undefined) classroom.description = dto.description;
     return classroom.save();
   }
+
+  async findMembers(id: string, user: AuthUser) {
+    const classroom = await this.findOwned(id, user);
+    await classroom.populate('members', 'name email');
+    return classroom.members;
+  }
 }
