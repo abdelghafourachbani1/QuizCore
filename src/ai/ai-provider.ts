@@ -1,3 +1,4 @@
+import { AiQuizType } from '../common/enums.js';
 import { QuestionDto } from '../questions/dto/question.dto.js';
 
 export interface GradeSuggestion {
@@ -10,7 +11,7 @@ export interface AiProvider {
   generateQuiz(
     theme: string,
     count: number,
-    type: 'QCM' | 'EXPLAIN' | 'MIXED',
+    type: AiQuizType,
   ): Promise<QuestionDto[]>;
 
   suggestGrade(answer: string, maxPoints: number): Promise<GradeSuggestion>;

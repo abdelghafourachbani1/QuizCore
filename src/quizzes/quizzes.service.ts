@@ -10,6 +10,9 @@ import { Model } from 'mongoose';
 import { ClassesService } from '../classes/classes.service.js';
 import { AuthUser } from '../common/current-user.js';
 import { QuizStatus } from '../common/enums.js';
+import { QuizSource } from '../common/enums.js';
+import { QuestionDto } from '../questions/dto/question.dto.js';
+import { buildQuestion } from '../questions/question.rules.js';
 import { CreateQuizDto } from './dto/quiz.dto.js';
 import { UpdateQuizDto } from './dto/quiz.dto.js';
 import { Quiz } from './quiz.schema.js';
@@ -28,6 +31,22 @@ export class QuizzesService {
       ...dto,
       classroom: classId,
       owner: user.userId,
+    });
+  }
+
+  async createFromAi(
+    classId: string,
+    user: AuthUser,
+    title: string,
+    questions: QuestionDto[],
+  ) {
+    await this.classesService.findOwned(classId, user);
+    return this.quizModel.create({
+      title,
+      classroom: classId,
+      owner: user.userId,
+      source: QuizSource.AI,
+      questions: questions.map(buildQuestion),
     });
   }
 

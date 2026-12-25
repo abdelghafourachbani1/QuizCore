@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ChoiceMode, QuestionType } from '../common/enums.js';
+import { AiQuizType, ChoiceMode, QuestionType } from '../common/enums.js';
 import { QuestionDto } from '../questions/dto/question.dto.js';
 import { AiProvider, GradeSuggestion } from './ai-provider.js';
 
@@ -9,10 +9,11 @@ export class MockAiProvider implements AiProvider {
   async generateQuiz(
     theme: string,
     count: number,
-    type: 'QCM' | 'EXPLAIN' | 'MIXED',
+    type: AiQuizType,
   ): Promise<QuestionDto[]> {
     return Array.from({ length: count }, (_, i) => {
-      const isQcm = type === 'QCM' || (type === 'MIXED' && i % 2 === 0);
+      const isQcm =
+        type === AiQuizType.QCM || (type === AiQuizType.MIXED && i % 2 === 0);
       return isQcm ? this.qcm(theme, i + 1) : this.explain(theme, i + 1);
     });
   }

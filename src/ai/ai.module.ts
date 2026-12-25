@@ -1,10 +1,16 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { QuizzesModule } from '../quizzes/quizzes.module.js';
+import { AiController } from './ai.controller.js';
 import { AI_PROVIDER, AiProvider } from './ai-provider.js';
+import { AiService } from './ai.service.js';
 import { MockAiProvider } from './mock-ai.provider.js';
 
 @Module({
+  imports: [QuizzesModule],
+  controllers: [AiController],
   providers: [
+    AiService,
     {
       // Pour ajouter un fournisseur : une classe de plus et un cas de plus ici
       provide: AI_PROVIDER,

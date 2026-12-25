@@ -34,3 +34,9 @@ export enum QuizSource {
   MANUAL = 'MANUAL',
   AI = 'AI',
 }
+
+export enum AiQuizType {
+  QCM = 'QCM',
+  EXPLAIN = 'EXPLAIN',
+  MIXED = 'MIXED',
+}
