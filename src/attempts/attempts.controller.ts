@@ -44,6 +44,29 @@ export class AttemptsController {
     return this.attemptsService.submit(quizId, user, dto);
   }
 
+  @ApiOperation({ summary: 'Tentatives d’un de mes quiz (formateur)' })
+  @ApiQuery({ name: 'status', enum: AttemptStatus, required: false })
+  @Roles(Role.FORMATEUR)
+  @Get('quizzes/:id/attempts')
+  findByQuiz(
+    @Param('id', IsObjectIdPipe) quizId: string,
+    @CurrentUser() user: AuthUser,
+    @Query('status', new ParseEnumPipe(AttemptStatus, { optional: true }))
+    status?: AttemptStatus,
+  ) {
+    return this.attemptsService.findByQuiz(quizId, user, status);
+  }
+
+  @ApiOperation({ summary: 'Détail d’une tentative (formateur)' })
+  @Roles(Role.FORMATEUR)
+  @Get('attempts/:id')
+  findOne(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.attemptsService.findOwned(id, user);
+  }
+
   @ApiOperation({ summary: 'Noter une réponse Explain (formateur)' })
   @Roles(Role.FORMATEUR)
   @Patch('attempts/:id/answers/:questionId/grade')

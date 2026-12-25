@@ -146,6 +146,13 @@ export class AttemptsService {
     return attempt;
   }
 
+  async findByQuiz(quizId: string, user: AuthUser, status?: AttemptStatus) {
+    await this.quizzesService.findOwned(quizId, user);
+    return this.attemptModel
+      .find({ quiz: quizId, ...(status && { status }) })
+      .populate('learner', 'name email');
+  }
+
   private async findById(id: string) {
     const attempt = await this.attemptModel.findById(id);
     if (!attempt) throw new NotFoundException('Tentative introuvable');
