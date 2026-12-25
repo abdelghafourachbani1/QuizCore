@@ -57,4 +57,12 @@ export class ClassesService {
   findJoined(learnerId: string) {
     return this.classModel.find({ members: learnerId }).select('-members');
   }
+
+  // $addToSet n'ajoute rien si l'apprenant est déjà dans le tableau
+  addMember(classId: string, learnerId: string) {
+    return this.classModel.updateOne(
+      { _id: classId },
+      { $addToSet: { members: learnerId } },
+    );
+  }
 }

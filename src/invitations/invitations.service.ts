@@ -55,4 +55,28 @@ export class InvitationsService {
       .find({ learner: learnerId, ...(status && { status }) })
       .populate('classroom', 'name description');
   }
+
+  async accept(id: string, user: AuthUser) {
+    const invitation = await this.findPending(id, user);
+    await this.classesService.addMember(
+      String(invitation.classroom),
+      user.userId,
+    );
+    invitation.status = InvitationStatus.ACCEPTED;
+    invitation.respondedAt = new Date();
+    return invitation.save();
+  }
+
+  // Contrôles communs à accept et reject
+  private async findPending(id: string, user: AuthUser) {
+    const invitation = await this.invitationModel.findById(id);
+    if (!invitation) throw new NotFoundException('Invitation introuvable');
+    if (String(invitation.learner) !== user.userId) {
+      throw new ForbiddenException('Cette invitation ne vous est pas destinée');
+    }
+    if (invitation.status !== InvitationStatus.PENDING) {
+      throw new ConflictException('Vous avez déjà répondu à cette invitation');
+    }
+    return invitation;
+  }
 }

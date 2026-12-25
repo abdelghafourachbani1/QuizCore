@@ -63,4 +63,14 @@ export class InvitationsController {
   ) {
     return this.invitationsService.findMine(user.userId, status);
   }
+
+  @ApiOperation({ summary: 'Accepter une invitation' })
+  @Roles(Role.APPRENANT)
+  @Patch('invitations/:id/accept')
+  accept(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.invitationsService.accept(id, user);
+  }
 }
