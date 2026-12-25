@@ -59,6 +59,16 @@ export class QuizzesService {
     return quiz.save();
   }
 
+  async publish(id: string, user: AuthUser) {
+    const quiz = await this.findDraft(id, user);
+    if (quiz.questions.length === 0) {
+      throw new BadRequestException('Ajoutez au moins une question');
+    }
+    quiz.status = QuizStatus.PUBLISHED;
+    quiz.publishedAt = new Date();
+    return quiz.save();
+  }
+
   private async findById(id: string) {
     const quiz = await this.quizModel.findById(id);
     if (!quiz) throw new NotFoundException('Quiz introuvable');

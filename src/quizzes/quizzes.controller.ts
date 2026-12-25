@@ -66,4 +66,14 @@ export class QuizzesController {
   ) {
     return this.quizzesService.update(id, user, dto);
   }
+
+  @ApiOperation({ summary: 'Publier : le contenu est ensuite figé' })
+  @Roles(Role.FORMATEUR)
+  @Patch('quizzes/:id/publish')
+  publish(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.quizzesService.publish(id, user);
+  }
 }
