@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { AttemptsModule } from '../attempts/attempts.module.js';
+import { GradingModule } from '../grading/grading.module.js';
 import { QuizzesModule } from '../quizzes/quizzes.module.js';
 import { AiController } from './ai.controller.js';
 import { AI_PROVIDER, AiProvider } from './ai-provider.js';
@@ -7,7 +9,7 @@ import { AiService } from './ai.service.js';
 import { MockAiProvider } from './mock-ai.provider.js';
 
 @Module({
-  imports: [QuizzesModule],
+  imports: [QuizzesModule, AttemptsModule, GradingModule],
   controllers: [AiController],
   providers: [
     AiService,

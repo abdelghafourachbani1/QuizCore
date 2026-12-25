@@ -5,6 +5,16 @@ import { Quiz } from '../quizzes/quiz.schema.js';
 import { User } from '../users/user.schema.js';
 
 @Schema({ _id: false })
+export class AiSuggestion {
+  @Prop({ required: true })
+  points: number;
+
+  @Prop({ required: true })
+  comment: string;
+}
+const AiSuggestionSchema = SchemaFactory.createForClass(AiSuggestion);
+
+@Schema({ _id: false })
 export class Answer {
   @Prop({ type: SchemaTypes.ObjectId, required: true })
   question: Types.ObjectId;
@@ -29,6 +39,10 @@ export class Answer {
 
   @Prop({ type: String })
   comment?: string;
+
+  // Simple proposition : ne change jamais pointsAwarded
+  @Prop({ type: AiSuggestionSchema })
+  aiSuggestion?: AiSuggestion;
 }
 const AnswerSchema = SchemaFactory.createForClass(Answer);
 

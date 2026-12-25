@@ -26,4 +26,18 @@ export class AiController {
   ) {
     return this.aiService.generateQuiz(classId, user, dto);
   }
+
+  @ApiOperation({
+    summary: 'Proposer une note pour une réponse Explain',
+    description:
+      'Simple suggestion : le formateur valide ou modifie avec PATCH /attempts/:id/answers/:questionId/grade.',
+  })
+  @Post('attempts/:id/answers/:questionId/ai-suggest')
+  suggestGrade(
+    @Param('id', IsObjectIdPipe) id: string,
+    @Param('questionId', IsObjectIdPipe) questionId: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.aiService.suggestGrade(id, questionId, user);
+  }
 }
