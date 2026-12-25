@@ -30,4 +30,21 @@ export class ClassesController {
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateClassDto) {
     return this.classesService.create(user, dto);
   }
+
+  @ApiOperation({ summary: 'Mes classes (formateur)' })
+  @Roles(Role.FORMATEUR)
+  @Get('classes')
+  findMine(@CurrentUser() user: AuthUser) {
+    return this.classesService.findMine(user);
+  }
+
+  @ApiOperation({ summary: 'Détail d’une de mes classes' })
+  @Roles(Role.FORMATEUR)
+  @Get('classes/:id')
+  findOne(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.classesService.findOwned(id, user);
+  }
 }

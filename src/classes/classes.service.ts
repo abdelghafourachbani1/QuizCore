@@ -24,4 +24,18 @@ export class ClassesService {
 
     return this.classModel.create({ ...dto, code, owner: user.userId });
   }
+
+  findMine(user: AuthUser) {
+    return this.classModel.find({ owner: user.userId });
+  }
+
+  // Utilisé partout où il faut être propriétaire de la classe
+  async findOwned(id: string, user: AuthUser) {
+    const classroom = await this.classModel.findById(id);
+    if (!classroom) throw new NotFoundException('Classe introuvable');
+    if (String(classroom.owner) !== user.userId) {
+      throw new ForbiddenException('Cette classe ne vous appartient pas');
+    }
+    return classroom;
+  }
 }
