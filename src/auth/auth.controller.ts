@@ -10,11 +10,18 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { UsersService } from '../users/users.service.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { CurrentUser } from '../common/current-user.js';
+import type { AuthUser } from '../common/current-user.js';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private usersService: UsersService,
+  ) {}
 
   @ApiOperation({ summary: 'Créer un compte (FORMATEUR ou APPRENANT)' })
   @Post('register')
@@ -27,5 +34,15 @@ export class AuthController {
   @HttpCode(200)
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @ApiOperation({
+    summary: 'Profil de l’utilisateur connecté',
+  })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  me(@CurrentUser() user: AuthUser) {
+    return this.usersService.findById(user.userId);
   }
 }
