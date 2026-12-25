@@ -95,6 +95,19 @@ export class AttemptsService {
     };
   }
 
+  async findMine(learnerId: string) {
+    const attempts = await this.attemptModel.find({ learner: learnerId });
+    return attempts.map((attempt) => this.toLearnerView(attempt));
+  }
+
+  async findOneMine(id: string, user: AuthUser) {
+    const attempt = await this.findById(id);
+    if (String(attempt.learner) !== user.userId) {
+      throw new ForbiddenException('Cette tentative ne vous appartient pas');
+    }
+    return this.toLearnerView(attempt);
+  }
+
   // Les notes ne sortent qu'une fois la tentative finalisée
   private toLearnerView(attempt: AttemptDocument) {
     const base = {

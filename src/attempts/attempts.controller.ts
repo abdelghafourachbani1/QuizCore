@@ -44,6 +44,23 @@ export class AttemptsController {
     return this.attemptsService.submit(quizId, user, dto);
   }
 
+  @ApiOperation({ summary: 'Mes tentatives (apprenant)' })
+  @Roles(Role.APPRENANT)
+  @Get('me/attempts')
+  findMine(@CurrentUser() user: AuthUser) {
+    return this.attemptsService.findMine(user.userId);
+  }
+
+  @ApiOperation({ summary: 'Mon résultat, détaillé une fois finalisé' })
+  @Roles(Role.APPRENANT)
+  @Get('me/attempts/:id')
+  findOneMine(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.attemptsService.findOneMine(id, user);
+  }
+
   @ApiOperation({ summary: 'Tentatives d’un de mes quiz (formateur)' })
   @ApiQuery({ name: 'status', enum: AttemptStatus, required: false })
   @Roles(Role.FORMATEUR)
