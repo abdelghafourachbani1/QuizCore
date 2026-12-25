@@ -1,0 +1,44 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseEnumPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { IsObjectIdPipe } from '@nestjs/mongoose';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CurrentUser } from '../common/current-user.js';
+import type { AuthUser } from '../common/current-user.js';
+import { InvitationStatus, Role } from '../common/enums.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { Roles, RolesGuard } from '../common/roles.js';
+import { InviteDto } from './dto/invite.dto.js';
+import { InvitationsService } from './invitations.service.js';
+
+@ApiTags('Invitations')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Controller()
+export class InvitationsController {
+  constructor(private invitationsService: InvitationsService) {}
+
+  @ApiOperation({ summary: 'Inviter un apprenant existant par e-mail' })
+  @Roles(Role.FORMATEUR)
+  @Post('classes/:id/invitations')
+  invite(
+    @Param('id', IsObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: InviteDto,
+  ) {
+    return this.invitationsService.invite(id, user, dto.email);
+  }
+}
